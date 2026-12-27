@@ -116,6 +116,40 @@ class ApidogStepTest {
     }
 
     @Test
+    void secretsAreInNoScriptFile() throws Exception {
+        fakeCli(PASSED_XML, "{}", 0);
+        String cli = Files.readString(bin.resolve("npx"));
+        Files.writeString(
+                bin.resolve("npx"),
+                cli.replace(
+                        "exit 0",
+                        "echo \"leaks: $(grep -rlE --exclude=jenkins-log.txt 'token-123|key-456' \"$PWD@tmp\" | wc -l)\"\nexit 0"));
+        j.assertLogContains("leaks: 0", run(Result.SUCCESS, "apidogRun scenario: '5', secretVars: [apiKey: 'key']"));
+    }
+
+    @Test
+    void valuesCannotInjectCommands() throws Exception {
+        fakeCli(PASSED_XML, "{}", 0);
+        WorkflowRun b = run(Result.SUCCESS, "apidogRun scenario: '5', envVars: [a: '\\'; echo \"$HOME\" `id`']");
+        j.assertLogContains("--env-var a='; echo \"$HOME\" `id` --color", b);
+    }
+
+    @Test
+    void abortStopsTheCli() throws Exception {
+        Files.writeString(bin.resolve("npx"), "#!/bin/sh\necho started\nexec sleep 98765\n");
+        assertTrue(bin.resolve("npx").toFile().setExecutable(true));
+        WorkflowJob job = j.createProject(WorkflowJob.class);
+        job.setDefinition(
+                new CpsFlowDefinition("node { withEnv(['PATH+FAKE=" + bin + "']) { apidogRun scenario: '5' } }", true));
+        WorkflowRun b = job.scheduleBuild2(0).waitForStart();
+        j.waitForMessage("started", b);
+        b.getExecutor().interrupt();
+        j.assertBuildStatus(Result.ABORTED, j.waitForCompletion(b));
+        assertFalse(ProcessHandle.allProcesses()
+                .anyMatch(p -> p.info().commandLine().orElse("").contains("sleep 98765")));
+    }
+
+    @Test
     void unstableGoesOn() throws Exception {
         fakeCli(ReportParserTest.resource("report.xml"), ReportParserTest.resource("report.json"), 1);
         WorkflowRun b = run(Result.UNSTABLE, "apidogRun scenario: '5', onFailure: 'unstable'\necho 'still here'");

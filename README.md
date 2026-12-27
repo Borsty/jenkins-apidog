@@ -6,6 +6,7 @@ Runs [Apidog](https://apidog.com) API tests from a Pipeline and publishes the re
 - **Requests without an answer count as failed.** They are missing in the JUnit report of the Apidog CLI, so with
   `sh 'apidog run …'` and `junit` they are easy to overlook.
 - **Summary on the build page** with links to the test and the report in Apidog
+- **Survives a restart** of Jenkins: the tests go on, the step follows them again
 - **The access token stays secret:** it is masked in the log, and the JSON report that contains it is deleted
 - Works with apidog.com, Apidog Europe and collections exported to a file
 
@@ -73,7 +74,10 @@ The step returns a map with `passed`, `totalCount`, `passCount`, `failCount`, `r
 
 - The CLI only accepts secrets on its command line. Other users of the agent can see them in the process list while
   the tests run.
-- The step does not survive a restart of Jenkins, because the CLI runs in the foreground.
+- The tests go on while Jenkins restarts or the agent connection is lost for up to 30 minutes. The step follows them
+  again afterwards. This needs an agent that keeps running, not one inside the Jenkins process or container.
+- While the tests run, the unmasked output of the CLI is in the temporary directory of the workspace, as with `sh`.
+- If the agent never comes back, the JSON report with the access token stays there, readable only for the agent user.
 - For folders and suites, the CLI writes the names of the requests only to its output. If the output does not match
   the report, for example with loops in a scenario, requests are numbered.
 - Tested with apidog-cli 2.2.12.

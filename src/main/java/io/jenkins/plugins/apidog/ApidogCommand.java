@@ -3,8 +3,6 @@ package io.jenkins.plugins.apidog;
 import com.cloudbees.plugins.credentials.CredentialsProvider;
 import hudson.AbortException;
 import hudson.model.Run;
-import hudson.util.ArgumentListBuilder;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,8 +15,7 @@ class ApidogCommand {
 
     private final ApidogStep step;
     private final Run<?, ?> run;
-    private final List<String> secrets = new ArrayList<>();
-    private final ArgumentListBuilder arguments = new ArgumentListBuilder();
+    private final CommandLine arguments = new CommandLine();
 
     ApidogCommand(ApidogStep step, Run<?, ?> run, String reportDirectory) throws AbortException {
         this.step = step;
@@ -28,34 +25,11 @@ class ApidogCommand {
         addVariables();
         addRunOptions();
         addReporters(reportDirectory);
-        arguments.add(step.getExtraArgs());
+        arguments.add(step.getExtraArgs().toArray(String[]::new));
     }
 
-    /** Values that must not show up anywhere. */
-    List<String> getSecrets() {
-        return secrets;
-    }
-
-    /** With secrets replaced. */
-    @Override
-    public String toString() {
-        return arguments.toString();
-    }
-
-    /**
-     * Wrapped in a shell: only that finds the command in the PATH of the pipeline, for example one from
-     * {@code tools { nodejs … }}.
-     */
-    ArgumentListBuilder inShell(boolean unix) {
-        ArgumentListBuilder shell = unix
-                ? new ArgumentListBuilder("sh", "-c", "exec \"$0\" \"$@\"")
-                : new ArgumentListBuilder("cmd.exe", "/C");
-        List<String> values = arguments.toList();
-        boolean[] masks = arguments.toMaskArray();
-        for (int i = 0; i < values.size(); i++) {
-            shell.add(values.get(i), masks[i]);
-        }
-        return shell;
+    CommandLine getCommandLine() {
+        return arguments;
     }
 
     private void addExecutable() {
@@ -92,7 +66,8 @@ class ApidogCommand {
         if (credentialsId == null) {
             throw new AbortException("No Apidog access token: pass credentialsId or set it in Manage Jenkins » System");
         }
-        arguments.add("--access-token").addMasked(readSecret(credentialsId));
+        arguments.add("--access-token");
+        arguments.addSecret("", readSecret(credentialsId));
         addOption("--api-base-url", step.getApiBaseUrl() == null ? defaults.getApiBaseUrl() : step.getApiBaseUrl());
         addOption("--project", step.getProject());
         addOption("--branch", step.getBranch());
@@ -103,7 +78,8 @@ class ApidogCommand {
         step.getEnvVars().forEach((name, value) -> arguments.add("--env-var", name + "=" + value));
         step.getGlobalVars().forEach((name, value) -> arguments.add("--global-var", name + "=" + value));
         for (Map.Entry<String, String> variable : step.getSecretVars().entrySet()) {
-            arguments.add("--env-var").addMasked(variable.getKey() + "=" + readSecret(variable.getValue()));
+            arguments.add("--env-var");
+            arguments.addSecret(variable.getKey() + "=", readSecret(variable.getValue()));
         }
     }
 
@@ -140,8 +116,6 @@ class ApidogCommand {
             throw new AbortException("No secret text credentials \"" + credentialsId + "\" available to this job");
         }
         CredentialsProvider.track(run, credentials);
-        String secret = credentials.getSecret().getPlainText().strip(); // a pasted token often ends in a newline
-        secrets.add(secret);
-        return secret;
+        return credentials.getSecret().getPlainText().strip(); // a pasted token often ends in a newline
     }
 }

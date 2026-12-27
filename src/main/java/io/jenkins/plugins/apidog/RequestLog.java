@@ -1,8 +1,9 @@
 package io.jenkins.plugins.apidog;
 
-import java.util.ArrayList;
+import java.io.Serializable;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -10,15 +11,19 @@ import java.util.regex.Pattern;
  * The requests as the CLI prints them. In a run of several scenarios this is the only place with all their names:
  * the JUnit report has none, the JSON report only those of the first scenario.
  */
-class RequestLog {
-    record Entry(String scenario, String request, String error) {}
+class RequestLog implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    record Entry(String scenario, String request, String error) implements Serializable {}
 
     private static final Pattern SCENARIO = Pattern.compile("^❏ (.+)");
     private static final Pattern ITERATION = Pattern.compile("^Iteration (\\d+)/\\d+");
     private static final Pattern REQUEST = Pattern.compile("^↳ (.+)");
     private static final Pattern REQUEST_WITHOUT_ANSWER = Pattern.compile("^\\s+\\S+ \\S+ \\[errored]");
 
-    private final List<Entry> entries = new ArrayList<>();
+    /** Jenkins can save the build at any time, also while a request is added. */
+    private final List<Entry> entries = new CopyOnWriteArrayList<>();
+
     private String scenario = "";
     private boolean repeating;
     private boolean errorFollows;
@@ -36,8 +41,8 @@ class RequestLog {
         } else if (request.find() && !repeating) {
             entries.add(new Entry(scenario, request.group(1), ""));
         } else if (errorFollows && !repeating && !entries.isEmpty()) {
-            Entry last = entries.remove(entries.size() - 1);
-            entries.add(new Entry(last.scenario(), last.request(), line.strip()));
+            Entry last = entries.get(entries.size() - 1);
+            entries.set(entries.size() - 1, new Entry(last.scenario(), last.request(), line.strip()));
         }
         errorFollows = REQUEST_WITHOUT_ANSWER.matcher(line).find();
     }

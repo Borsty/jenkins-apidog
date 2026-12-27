@@ -4,34 +4,56 @@ import hudson.AbortException;
 import hudson.EnvVars;
 import hudson.FilePath;
 import hudson.Launcher;
-import hudson.model.Result;
+import hudson.init.Terminator;
 import hudson.model.Run;
 import hudson.model.TaskListener;
 import hudson.slaves.WorkspaceList;
-import hudson.tasks.junit.JUnitResultArchiver;
-import hudson.tasks.junit.pipeline.JUnitResultsStepExecution;
-import hudson.tasks.test.PipelineTestDetails;
+import hudson.util.DaemonThreadFactory;
+import hudson.util.NamingThreadFactory;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
-import jenkins.util.BuildListenerAdapter;
-import org.jenkinsci.plugins.workflow.actions.WarningAction;
-import org.jenkinsci.plugins.workflow.graph.FlowNode;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import org.jenkinsci.plugins.durabletask.Controller;
 import org.jenkinsci.plugins.workflow.steps.StepContext;
-import org.jenkinsci.plugins.workflow.steps.SynchronousNonBlockingStepExecution;
+import org.jenkinsci.plugins.workflow.steps.StepExecution;
+import org.kohsuke.accmod.Restricted;
+import org.kohsuke.accmod.restrictions.NoExternalUse;
 
-/** Runs the CLI on the agent, publishes its results and removes its report files. */
-class ApidogExecution extends SynchronousNonBlockingStepExecution<Map<String, Object>> {
+/**
+ * Starts the CLI detached from Jenkins and follows it, also across a restart of Jenkins or the agent connection.
+ * Public because Jenkins calls the terminator by reflection.
+ */
+@Restricted(NoExternalUse.class)
+public class ApidogExecution extends StepExecution {
     private static final long serialVersionUID = 1L;
+    private static final Logger LOGGER = Logger.getLogger(ApidogExecution.class.getName());
+    private static final Set<ApidogExecution> ACTIVE = ConcurrentHashMap.newKeySet();
+    private static final ExecutorService POOL = Executors.newCachedThreadPool(
+            new NamingThreadFactory(new DaemonThreadFactory(), ApidogExecution.class.getName()));
+
+    private static final long MIN_PAUSE_MILLIS = 250;
+    private static final long MAX_PAUSE_MILLIS = 2000;
+    private static final long MAX_OUTAGE_MILLIS = TimeUnit.MINUTES.toMillis(30);
+    private static final long MAX_STOP_MILLIS = TimeUnit.SECONDS.toMillis(15);
     private static final String NPM_CACHE = "npm_config_cache";
     private static final String NPM_LOG_FILES = "npm_config_logs_max";
     private static final String NPM_LOG_LEVEL = "npm_config_loglevel";
-    private static final String RESULTS_FILE = "jenkins-junit.xml";
 
     private final ApidogStep step;
+    private final CliFindings findings = new CliFindings();
+    private String directory;
+    private Controller process;
+    private transient volatile boolean stopped;
+    private transient volatile Future<?> worker;
+    private transient CliOutput output;
 
     ApidogExecution(ApidogStep step, StepContext context) {
         super(context);
@@ -39,135 +61,196 @@ class ApidogExecution extends SynchronousNonBlockingStepExecution<Map<String, Ob
     }
 
     @Override
-    protected Map<String, Object> run() throws Exception {
-        FailurePolicy policy = FailurePolicy.parse(step.getOnFailure());
+    public boolean start() {
+        startWorker();
+        return false;
+    }
+
+    @Override
+    public void onResume() {
+        startWorker();
+    }
+
+    @Override
+    public void stop(Throwable cause) {
+        stopWorker();
+        POOL.submit(() -> {
+            try {
+                killCli();
+            } catch (Exception e) {
+                LOGGER.log(Level.WARNING, "Cannot stop the Apidog CLI", e);
+            } finally {
+                getContext().onFailure(cause);
+            }
+        });
+    }
+
+    /** The tests go on; the step follows it again after the next start. */
+    @Terminator
+    public static void stopAllWorkers() {
+        ACTIVE.forEach(ApidogExecution::stopWorker);
+    }
+
+    private void startWorker() {
+        ACTIVE.add(this);
+        worker = POOL.submit(this::work);
+    }
+
+    private void stopWorker() {
+        stopped = true;
+        worker.cancel(true);
+        ACTIVE.remove(this);
+    }
+
+    private void work() {
+        try {
+            Object result = runStep();
+            if (!stopped) {
+                getContext().onSuccess(result);
+            }
+        } catch (Exception e) {
+            if (stopped) {
+                LOGGER.log(Level.FINE, "After the step was stopped", e);
+            } else {
+                getContext().onFailure(e);
+            }
+        } finally {
+            ACTIVE.remove(this);
+        }
+    }
+
+    private Object runStep() throws Exception {
+        FailurePolicy.parse(step.getOnFailure()); // fail before the tests run
+        if (directory == null) {
+            directory = createDirectory().getRemote();
+        }
+        try {
+            ApidogCommand command = new ApidogCommand(step, getContext().get(Run.class), directory);
+            List<String> secrets = command.getCommandLine().getSecrets();
+            output = new CliOutput(getContext().get(TaskListener.class).getLogger(), secrets, findings);
+            if (process == null) {
+                launch(command.getCommandLine());
+            } else {
+                log("Jenkins restarted, following the tests again");
+            }
+            int exitCode = awaitExit();
+            output.forceEol();
+            return new RunResult(step, getContext(), reports()).publish(exitCode, findings, secrets);
+        } finally {
+            if (!stopped) {
+                cleanUp();
+            }
+        }
+    }
+
+    private FilePath createDirectory() throws IOException, InterruptedException {
         FilePath workspace = getContext().get(FilePath.class);
         workspace.mkdirs(); // does not exist yet if nothing was checked out
         FilePath temp = WorkspaceList.tempDir(workspace);
         if (temp == null) {
             throw new AbortException("No temporary directory next to the workspace " + workspace);
         }
-        FilePath reports = temp.child("apidog-" + UUID.randomUUID());
-        reports.mkdirs();
-        try {
-            ApidogReport report = runTests(reports, temp);
-            applyResult(report, policy);
-            return toMap(report);
-        } finally {
-            reports.deleteRecursive(); // the JSON report contains the access token
-        }
+        FilePath created = temp.child("apidog-" + UUID.randomUUID());
+        created.mkdirs();
+        created.chmod(0700); // the JSON report contains the access token
+        return created;
     }
 
-    private ApidogReport runTests(FilePath reports, FilePath temp) throws Exception {
-        ApidogCommand command = new ApidogCommand(step, getContext().get(Run.class), reports.getRemote());
-        TaskListener listener = getContext().get(TaskListener.class);
-        listener.getLogger().println("[Apidog] " + command);
-        CliOutput output = new CliOutput(listener.getLogger(), command.getSecrets());
-        int exitCode = launch(command, output, temp);
-        output.forceEol();
-
-        FilePath junit = reports.child(ApidogCommand.REPORT_NAME + ".xml");
-        if (!junit.exists()) {
-            throw new AbortException("The Apidog CLI ended with exit code " + exitCode + " and without a report");
-        }
-        JsonReport json = readJson(reports.child(ApidogCommand.REPORT_NAME + ".json"));
-        String xml = Secrets.mask(junit.readToString(), command.getSecrets());
-        List<TestRequest> requests = ReportParser.parse(xml, json, output.getRequestLog());
-        ApidogReport report = new ApidogReport(ReportParser.parseName(xml), requests, json.getStatistics());
-        report.setTestUrl(json.getLinks().toTestsOf(step).orElse(null));
-        report.setReportUrl(output.getReportUrl());
-        publish(reports, requests, report);
-        listener.getLogger().println("[Apidog] " + report);
-        return report;
-    }
-
-    private int launch(ApidogCommand command, CliOutput output, FilePath temp) throws Exception {
+    private void launch(CommandLine command) throws Exception {
         EnvVars environment = new EnvVars(getContext().get(EnvVars.class));
         // in a container the user often has no home directory npm could write to
-        environment.putIfAbsent(NPM_CACHE, temp.child("apidog-npm-cache").getRemote());
+        FilePath workspace = getContext().get(FilePath.class);
+        environment.putIfAbsent(
+                NPM_CACHE, workspace.child(directory + "/../apidog-npm-cache").getRemote());
         environment.putIfAbsent(NPM_LOG_LEVEL, "error");
         environment.put(NPM_LOG_FILES, "0"); // npm would write the command line with the token to a file
+        command.exportSecrets(environment);
+        log(command.toString());
         Launcher launcher = getContext().get(Launcher.class);
-        return launcher.launch()
-                .cmds(command.inShell(launcher.isUnix()))
-                .envs(environment)
-                .pwd(getContext().get(FilePath.class))
-                .stdout(output)
-                .quiet(true)
-                .join();
+        process = command.toTask(launcher.isUnix())
+                .launch(environment, workspace, launcher, getContext().get(TaskListener.class));
+        getContext().saveState();
     }
 
-    private static JsonReport readJson(FilePath file) throws IOException, InterruptedException {
-        return file.exists() ? JsonReport.parse(file.readToString()) : JsonReport.empty();
-    }
-
-    private void publish(FilePath reports, List<TestRequest> requests, ApidogReport report) throws Exception {
-        Run<?, ?> run = getContext().get(Run.class);
-        ApidogAction.add(run, report);
-        if (step.isHtmlReport()) {
-            archiveHtml(reports);
-        }
-        if (requests.isEmpty()) {
-            throw new AbortException("The Apidog run contained no requests");
-        }
-        reports.child(RESULTS_FILE).write(JUnitReportWriter.write(requests), StandardCharsets.UTF_8.name());
-        JUnitResultArchiver.parseAndSummarize(
-                new JUnitResultArchiver(RESULTS_FILE),
-                pipelineDetails(getContext().get(FlowNode.class)),
-                run,
-                reports,
-                getContext().get(Launcher.class),
-                getContext().get(TaskListener.class));
-    }
-
-    /** Lets Jenkins show the results at the stage and branch they belong to. */
-    private static PipelineTestDetails pipelineDetails(FlowNode node) {
-        List<FlowNode> enclosing = JUnitResultsStepExecution.getEnclosingStagesAndParallels(node);
-        PipelineTestDetails details = new PipelineTestDetails();
-        details.setNodeId(node.getId());
-        details.setEnclosingBlocks(JUnitResultsStepExecution.getEnclosingBlockIds(enclosing));
-        details.setEnclosingBlockNames(JUnitResultsStepExecution.getEnclosingBlockNames(enclosing));
-        return details;
-    }
-
-    private void archiveHtml(FilePath reports) throws Exception {
-        String source = ApidogCommand.REPORT_NAME + ".html";
-        if (reports.child(source).exists()) {
-            String target = "apidog/report-" + getContext().get(FlowNode.class).getId() + ".html";
-            getContext()
-                    .get(Run.class)
-                    .getArtifactManager()
-                    .archive(
-                            reports,
-                            getContext().get(Launcher.class),
-                            BuildListenerAdapter.wrap(getContext().get(TaskListener.class)),
-                            Map.of(target, source));
+    private int awaitExit() throws Exception {
+        long pause = MIN_PAUSE_MILLIS;
+        long lastAnswer = System.currentTimeMillis();
+        while (true) {
+            try {
+                Integer exitCode = poll();
+                lastAnswer = System.currentTimeMillis();
+                if (exitCode != null) {
+                    return exitCode;
+                }
+            } catch (IOException e) {
+                if (System.currentTimeMillis() - lastAnswer > MAX_OUTAGE_MILLIS) {
+                    throw e;
+                }
+                LOGGER.log(Level.FINE, "The agent does not answer, trying again", e);
+            }
+            Thread.sleep(pause);
+            pause = Math.min(pause * 5 / 4, MAX_PAUSE_MILLIS);
         }
     }
 
-    private void applyResult(ApidogReport report, FailurePolicy policy) throws Exception {
-        if (report.isPassed() || policy == FailurePolicy.IGNORE) {
+    /** Copies new output to the log. Returns the exit code once the CLI is done. */
+    private Integer poll() throws IOException, InterruptedException {
+        FilePath workspace = getContext().get(FilePath.class);
+        if (workspace == null) {
+            throw new IOException("The agent is not connected");
+        }
+        // The exit code first: what the CLI wrote before it is then in the log for sure
+        Integer exitCode = process.exitStatus(
+                workspace, getContext().get(Launcher.class), getContext().get(TaskListener.class));
+        if (process.writeLog(workspace, output)) {
+            getContext().saveState(); // remembers how much of the output is in the log
+        }
+        return exitCode;
+    }
+
+    private void killCli() throws Exception {
+        FilePath workspace = getContext().get(FilePath.class);
+        if (process == null || workspace == null) {
             return;
         }
-        String message = "Apidog tests failed: " + report;
-        if (policy == FailurePolicy.FAILURE) {
-            throw new AbortException(message);
+        try {
+            process.stop(workspace, getContext().get(Launcher.class));
+            long deadline = System.currentTimeMillis() + MAX_STOP_MILLIS;
+            while (poll() == null && System.currentTimeMillis() < deadline) {
+                Thread.sleep(MIN_PAUSE_MILLIS);
+            }
+            output.forceEol();
+        } finally {
+            cleanUp(); // the JSON report contains the access token
         }
-        getContext().get(TaskListener.class).getLogger().println("[Apidog] " + message);
-        getContext().get(Run.class).setResult(Result.UNSTABLE);
-        getContext().get(FlowNode.class).addOrReplaceAction(new WarningAction(Result.UNSTABLE).withMessage(message));
     }
 
-    /** What the pipeline gets as the return value of the step. */
-    private static Map<String, Object> toMap(ApidogReport report) {
-        Map<String, Object> result = new HashMap<>();
-        result.put("passed", report.isPassed());
-        result.put("totalCount", report.getTotal());
-        result.put("passCount", report.getPassed());
-        result.put("failCount", report.getFailed());
-        result.put("requests", report.getStatistics().getRequests());
-        result.put("testUrl", report.getTestUrl());
-        result.put("reportUrl", report.getReportUrl());
-        return result;
+    private FilePath reports() throws IOException, InterruptedException {
+        return getContext().get(FilePath.class).child(directory);
+    }
+
+    /** A failure here must not hide the result of the build. */
+    private void cleanUp() {
+        try {
+            FilePath workspace = getContext().get(FilePath.class);
+            if (workspace == null) {
+                LOGGER.log(Level.WARNING, "The agent is gone, cannot delete {0}", directory);
+                return;
+            }
+            if (process != null) {
+                process.cleanup(workspace);
+            }
+            if (directory != null) {
+                workspace.child(directory).deleteRecursive();
+            }
+        } catch (IOException e) {
+            LOGGER.log(Level.WARNING, "Cannot delete " + directory, e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private void log(String line) throws IOException, InterruptedException {
+        getContext().get(TaskListener.class).getLogger().println("[Apidog] " + line);
     }
 }
