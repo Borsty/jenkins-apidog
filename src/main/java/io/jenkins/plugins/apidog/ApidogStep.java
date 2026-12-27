@@ -275,6 +275,8 @@ public class ApidogStep extends Step implements Serializable {
             return Set.of(Run.class, FilePath.class, Launcher.class, TaskListener.class, EnvVars.class, FlowNode.class);
         }
 
+        /** Constant values: nothing to protect. */
+        @SuppressWarnings({"lgtm[jenkins/csrf]", "lgtm[jenkins/no-permission-check]"})
         public ListBoxModel doFillOnFailureItems() {
             ListBoxModel items = new ListBoxModel();
             for (FailurePolicy policy : FailurePolicy.values()) {
