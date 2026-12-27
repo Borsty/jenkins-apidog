@@ -91,6 +91,15 @@ if (!tests.passed) {
 
 With `onFailure: 'failure'`, the default, failed tests fail the step and it returns nothing.
 
+## Works well with
+
+Optional, this plugin needs none of them:
+
+- [Docker Service](https://github.com/Borsty/jenkins-docker-service) starts the service on the node for the tests:
+  `envVars: [baseUrl: env.SERVICE_URL]`
+- [Nomad Deploy](https://github.com/Borsty/jenkins-nomad-deploy) deploys a canary, which can be tested before all users get the new version:
+  `envVars: [baseUrl: "http://${shop.canaries[0].ports.http}"]`
+
 ## Good to know
 
 - The CLI only accepts secrets on its command line. Other users of the agent can see them in the process list while
