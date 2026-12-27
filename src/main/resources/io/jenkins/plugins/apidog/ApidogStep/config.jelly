@@ -1,0 +1,50 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form" xmlns:l="/lib/layout" xmlns:st="jelly:stapler" xmlns:t="/lib/hudson">
+  <f:entry title="Test scenario ID" field="scenario">
+    <f:textbox/>
+  </f:entry>
+  <f:entry title="Test scenario folder ID" field="folder">
+    <f:textbox/>
+  </f:entry>
+  <f:entry title="Test suite ID" field="suite">
+    <f:textbox/>
+  </f:entry>
+  <f:entry title="Test case ID" field="testCase">
+    <f:textbox/>
+  </f:entry>
+  <f:entry title="Collection file" field="collection">
+    <f:textbox placeholder="tests/smoke.apidog-cli.json"/>
+  </f:entry>
+  <f:entry title="Environment ID" field="environment">
+    <f:textbox/>
+  </f:entry>
+  <f:description>Variables are easiest to write in the script: <code>envVars: [baseUrl: "http://app:8080"]</code></f:description>
+  <f:entry title="On failed tests" field="onFailure">
+    <f:select/>
+  </f:entry>
+  <f:advanced>
+  <f:entry title="Project ID" field="project">
+    <f:textbox/>
+  </f:entry>
+  <f:entry title="Branch" field="branch">
+    <f:textbox/>
+  </f:entry>
+  <f:entry title="Iterations" field="iterations">
+    <f:number/>
+  </f:entry>
+  <f:entry title="Iteration data" field="iterationData">
+    <f:textbox/>
+  </f:entry>
+  <f:entry title="Credentials ID" field="credentialsId">
+    <f:textbox/>
+  </f:entry>
+  <f:entry title="API base URL" field="apiBaseUrl">
+    <f:textbox/>
+  </f:entry>
+  <f:entry title="Installed CLI" field="executable">
+    <f:textbox placeholder="apidog"/>
+  </f:entry>
+  <f:entry field="uploadReport"><f:checkbox title="Upload the report to Apidog"/></f:entry>
+  <f:entry field="htmlReport"><f:checkbox title="Archive the HTML report"/></f:entry>
+  </f:advanced>
+</j:jelly>

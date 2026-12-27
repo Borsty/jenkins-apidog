@@ -1,0 +1,25 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form" xmlns:l="/lib/layout" xmlns:st="jelly:stapler" xmlns:t="/lib/hudson">
+  <l:layout title="Apidog – ${it.run.fullDisplayName}">
+    <st:include page="sidepanel.jelly" it="${it.run}" optional="true"/>
+    <l:main-panel>
+      <l:app-bar title="Apidog"/>
+      <st:include page="table.jelly"/>
+      <j:forEach var="r" items="${it.reports}">
+        <j:if test="${!r.failedRequests.isEmpty()}">
+          <h2>Failed: ${r.name}</h2>
+          <table class="jenkins-table">
+            <thead><tr><th>Request</th><th>Check</th><th>Error</th></tr></thead>
+            <tbody>
+              <j:forEach var="q" items="${r.failedRequests}">
+                <j:forEach var="c" items="${q.failedChecks}">
+                  <tr><td>${q.scenario} › ${q.name}</td><td>${c.name}</td><td>${c.error}</td></tr>
+                </j:forEach>
+              </j:forEach>
+            </tbody>
+          </table>
+        </j:if>
+      </j:forEach>
+    </l:main-panel>
+  </l:layout>
+</j:jelly>

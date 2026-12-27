@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Shop suite" tests="8" time="0.043">
+  <testsuite id="ca44f80d-2930-4e97-9ae1-e182403e09fa" timestamp="2026-12-27T07:44:33.318Z" time="0.015" tests="4" failures="0" errors="0">
+    <testcase name="status is 200" time="0.026" classname="ShopSmoke"/>
+    <testcase name="shows a version" time="0.026" classname="ShopSmoke"/>
+    <testcase name="status is 200" time="0.004" classname="ShopSmoke"/>
+    <testcase name="shows a version" time="0.004" classname="ShopSmoke"/>
+  </testsuite>
+  <testsuite id="f5685851-3c48-4d05-b6e8-5031cd1ed76d" timestamp="2026-12-27T07:44:33.671Z" time="0.004" tests="2" failures="0" errors="0">
+    <testcase name="status is 200" time="0.003" classname="ShopBroken"/>
+    <testcase name="status is 200" time="0.004" classname="ShopBroken"/>
+  </testsuite>
+  <testsuite id="184fdf0d-f9f8-4429-adde-1124324fef9d" timestamp="2026-12-27T07:44:33.671Z" time="0.003" tests="2" failures="2" errors="0">
+    <testcase name="status is 200" time="0.003" classname="ShopBroken">
+      <failure type="AssertionFailure" message="expected response to have status code 200 but got 404">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: undefined.]]>
+        <![CDATA[Collection name: Shop broken.]]>
+        <![CDATA[Request name: undefined.]]>
+        <![CDATA[Test description: status is 200.]]>
+        <![CDATA[Error message: expected response to have status code 200 but got 404.]]>
+        <![CDATA[Stacktrace: AssertionError: expected response to have status code 200 but got 404
+   at Object.eval sandbox-script.js:1:3).]]>
+      </failure>
+    </testcase>
+    <testcase name="status is 200" time="0.003" classname="ShopBroken">
+      <failure type="AssertionFailure" message="expected response to have status code 200 but got 404">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: undefined.]]>
+        <![CDATA[Collection name: Shop broken.]]>
+        <![CDATA[Request name: undefined.]]>
+        <![CDATA[Test description: status is 200.]]>
+        <![CDATA[Error message: expected response to have status code 200 but got 404.]]>
+        <![CDATA[Stacktrace: AssertionError: expected response to have status code 200 but got 404
+   at Object.eval sandbox-script.js:1:3).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite id="e5eff0f4-d66f-4915-88f8-953e6bf74b3d" timestamp="2026-12-27T07:44:33.671Z" time="0.000" tests="0" failures="0" errors="2">
+    <system-err><![CDATA[Iteration: 0
+RequestError: undefined
+
+---
+Iteration: 1
+RequestError: undefined
+
+---
+]]></system-err>
+  </testsuite>
+</testsuites>

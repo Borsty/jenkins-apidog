@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Shop smoke" tests="6" time="0.043">
+  <testsuite id="r1" timestamp="2026-12-27T06:42:35.304Z" time="0.019" tests="4" failures="0" errors="0">
+    <testcase name="status 200" time="0.036" classname="ShopSmoke"/>
+    <testcase name="body has up" time="0.036" classname="ShopSmoke"/>
+    <testcase name="status 200" time="0.002" classname="ShopSmoke"/>
+    <testcase name="body has up" time="0.002" classname="ShopSmoke"/>
+  </testsuite>
+  <testsuite id="r2" timestamp="2026-12-27T06:42:35.304Z" time="0.003" tests="2" failures="2" errors="0">
+    <testcase name="status 200" time="0.003" classname="ShopSmoke">
+      <failure type="AssertionFailure" message="expected 404 to equal 200">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: col1.]]>
+        <![CDATA[Collection name: Shop smoke.]]>
+        <![CDATA[Request name: undefined.]]>
+        <![CDATA[Test description: status 200.]]>
+        <![CDATA[Error message: expected 404 to equal 200.]]>
+        <![CDATA[Stacktrace: AssertionError: expected 404 to equal 200
+   at Object.eval sandbox-script.js:1:2).]]>
+      </failure>
+    </testcase>
+    <testcase name="status 200" time="0.002" classname="ShopSmoke">
+      <failure type="AssertionFailure" message="expected 404 to equal 200">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: col1.]]>
+        <![CDATA[Collection name: Shop smoke.]]>
+        <![CDATA[Request name: undefined.]]>
+        <![CDATA[Test description: status 200.]]>
+        <![CDATA[Error message: expected 404 to equal 200.]]>
+        <![CDATA[Stacktrace: AssertionError: expected 404 to equal 200
+   at Object.eval sandbox-script.js:1:2).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite id="r3" timestamp="2026-12-27T06:42:35.304Z" time="0.000" tests="0" failures="0" errors="2">
+    <system-err><![CDATA[Iteration: 0
+RequestError: undefined
+
+---
+Iteration: 1
+RequestError: undefined
+
+---
+]]></system-err>
+  </testsuite>
+</testsuites>

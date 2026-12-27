@@ -1,0 +1,24 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form" xmlns:l="/lib/layout" xmlns:st="jelly:stapler" xmlns:t="/lib/hudson">
+  <table class="jenkins-table jenkins-table--auto-width">
+    <thead>
+      <tr><th>Tests</th><th>Checks</th><th>Failed</th><th>Requests</th><th>Average response</th><th></th></tr>
+    </thead>
+    <tbody>
+      <j:forEach var="r" items="${it.reports}">
+        <tr>
+          <td><l:icon src="${r.icon}" class="icon-sm"/>${' '}${r.name}</td>
+          <td>${r.total}</td>
+          <td>${r.failed}</td>
+          <td>${r.statistics.requests}</td>
+          <td>${r.statistics.averageResponseMillis} ms</td>
+          <td>
+            <j:if test="${r.testUrl != null}"><a href="${r.testUrl}" target="_blank" rel="noopener noreferrer">Open test in Apidog</a></j:if>
+            <j:if test="${r.testUrl != null and r.reportUrl != null}">${' · '}</j:if>
+            <j:if test="${r.reportUrl != null}"><a href="${r.reportUrl}" target="_blank" rel="noopener noreferrer">Report</a></j:if>
+          </td>
+        </tr>
+      </j:forEach>
+    </tbody>
+  </table>
+</j:jelly>

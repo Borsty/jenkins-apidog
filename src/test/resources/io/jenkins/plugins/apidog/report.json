@@ -1,0 +1,802 @@
+{
+  "result": {
+    "stats": {
+      "steps": {
+        "total": 6,
+        "passed": 2,
+        "failed": 4
+      },
+      "iterations": {
+        "total": 2,
+        "pending": 0,
+        "failed": 2
+      },
+      "items": {},
+      "scripts": {
+        "total": 4,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 6,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 6,
+        "pending": 0,
+        "failed": 4
+      },
+      "socketRequests": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 6,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 6,
+        "pending": 0,
+        "failed": 2
+      },
+      "testScripts": {
+        "total": 4,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseTime": 43,
+      "responseAverage": 4.430555555555556,
+      "responseMin": 2,
+      "responseMax": 36,
+      "responseSd": 10.374683916053765,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1798353755304,
+      "completed": 1798353755703
+    },
+    "transfers": {
+      "responseTotal": 38
+    },
+    "failures": [
+      {
+        "error": {
+          "name": "AssertionError",
+          "index": 0,
+          "test": "status 200",
+          "message": "expected 404 to equal 200",
+          "expected": 200,
+          "actual": 404,
+          "stack": "AssertionError: expected 404 to equal 200\n   at Object.eval sandbox-script.js:1:2)",
+          "isNotPlainError": true
+        },
+        "at": "assertion:0 in test-script",
+        "cursor": {
+          "ref": "f2304fb9-afe9-4fb1-92ed-fcb0f06a5572",
+          "length": 3,
+          "cycles": 2,
+          "position": 1,
+          "iteration": 0,
+          "requestIndex": 1,
+          "httpRequestId": "40fb0941-3f16-45f8-8873-94ece7f6e5ad",
+          "scriptId": "t2",
+          "execution": "d15385e3-8301-4727-839c-f3829de29e34"
+        }
+      },
+      {
+        "error": {
+          "errno": -111,
+          "code": "ECONNREFUSED",
+          "syscall": "connect",
+          "address": "127.0.0.1",
+          "port": 9,
+          "name": "Error",
+          "message": "connect ECONNREFUSED 127.0.0.1:9",
+          "stack": "Error: connect ECONNREFUSED 127.0.0.1:9\n    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16)",
+          "checksum": "7a87af55ae0aa6b0c436107ab6c88552",
+          "id": "da137284-89a3-444d-94a2-d00560ed7753",
+          "timestamp": 1798353755652,
+          "stacktrace": [
+            {
+              "fileName": "node:net",
+              "lineNumber": 1638,
+              "functionName": "TCPConnectWrap.afterConnect [as oncomplete]",
+              "typeName": "TCPConnectWrap",
+              "methodName": "afterConnect [as oncomplete]",
+              "columnNumber": 16,
+              "native": false
+            }
+          ]
+        },
+        "at": "request",
+        "cursor": {
+          "ref": "3f457310-3e71-41c3-884f-475b71d87e34",
+          "length": 3,
+          "cycles": 2,
+          "position": 2,
+          "iteration": 0,
+          "requestIndex": 2,
+          "httpRequestId": "634f3c99-31ca-4b78-bbaf-ada3ff7562c8"
+        }
+      },
+      {
+        "error": {
+          "name": "AssertionError",
+          "index": 0,
+          "test": "status 200",
+          "message": "expected 404 to equal 200",
+          "expected": 200,
+          "actual": 404,
+          "stack": "AssertionError: expected 404 to equal 200\n   at Object.eval sandbox-script.js:1:2)",
+          "isNotPlainError": true
+        },
+        "at": "assertion:0 in test-script",
+        "cursor": {
+          "ref": "c7f6e5fa-9c80-4c3e-a3d1-7d82566d51ec",
+          "length": 3,
+          "cycles": 2,
+          "position": 1,
+          "iteration": 1,
+          "requestIndex": 1,
+          "httpRequestId": "3635cdd1-f58a-45ff-b47e-14f6fad3b867",
+          "scriptId": "t2",
+          "execution": "527f467e-dde1-402c-a40d-ef43cc60ef05"
+        }
+      },
+      {
+        "error": {
+          "errno": -111,
+          "code": "ECONNREFUSED",
+          "syscall": "connect",
+          "address": "127.0.0.1",
+          "port": 9,
+          "name": "Error",
+          "message": "connect ECONNREFUSED 127.0.0.1:9",
+          "stack": "Error: connect ECONNREFUSED 127.0.0.1:9\n    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16)",
+          "checksum": "7a87af55ae0aa6b0c436107ab6c88552",
+          "id": "1ca7e55a-e73d-43e5-933c-d12a8e0c7266",
+          "timestamp": 1798353755698,
+          "stacktrace": [
+            {
+              "fileName": "node:net",
+              "lineNumber": 1638,
+              "functionName": "TCPConnectWrap.afterConnect [as oncomplete]",
+              "typeName": "TCPConnectWrap",
+              "methodName": "afterConnect [as oncomplete]",
+              "columnNumber": 16,
+              "native": false
+            }
+          ]
+        },
+        "at": "request",
+        "cursor": {
+          "ref": "2c6527b5-6353-4a20-b6da-23b5a4997a6a",
+          "length": 3,
+          "cycles": 2,
+          "position": 2,
+          "iteration": 1,
+          "requestIndex": 2,
+          "httpRequestId": "4aa3ffa3-4720-41cf-9f14-f326a7189e23"
+        }
+      }
+    ],
+    "stepTree": [
+      {
+        "ref": "b915df5c-5972-4767-8a99-9cd5c13fb0cb",
+        "type": "http"
+      },
+      {
+        "ref": "f2304fb9-afe9-4fb1-92ed-fcb0f06a5572",
+        "type": "http"
+      },
+      {
+        "ref": "3f457310-3e71-41c3-884f-475b71d87e34",
+        "type": "http"
+      },
+      {
+        "ref": "67c66645-89da-445a-a27e-6b7e46d54bab",
+        "type": "http"
+      },
+      {
+        "ref": "c7f6e5fa-9c80-4c3e-a3d1-7d82566d51ec",
+        "type": "http"
+      },
+      {
+        "ref": "2c6527b5-6353-4a20-b6da-23b5a4997a6a",
+        "type": "http"
+      }
+    ],
+    "error": null
+  },
+  "isTestFlowControl": false,
+  "run": {
+    "stats": {
+      "steps": {
+        "total": 6,
+        "passed": 2,
+        "failed": 4
+      },
+      "iterations": {
+        "total": 2,
+        "pending": 0,
+        "failed": 2
+      },
+      "items": {},
+      "scripts": {
+        "total": 4,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 6,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 6,
+        "pending": 0,
+        "failed": 4
+      },
+      "socketRequests": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 6,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 6,
+        "pending": 0,
+        "failed": 2
+      },
+      "testScripts": {
+        "total": 4,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseTime": 43,
+      "responseAverage": 4.430555555555556,
+      "responseMin": 2,
+      "responseMax": 36,
+      "responseSd": 10.374683916053765,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1798353755304,
+      "completed": 1798353755703
+    },
+    "transfers": {
+      "responseTotal": 38
+    },
+    "failures": [
+      {
+        "error": {
+          "name": "AssertionError",
+          "index": 0,
+          "test": "status 200",
+          "message": "expected 404 to equal 200",
+          "expected": 200,
+          "actual": 404,
+          "stack": "AssertionError: expected 404 to equal 200\n   at Object.eval sandbox-script.js:1:2)",
+          "isNotPlainError": true
+        },
+        "at": "assertion:0 in test-script",
+        "source": {
+          "id": "r2",
+          "name": "Missing",
+          "request": {
+            "url": {
+              "path": [
+                "missing"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "t2",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200',function(){pm.expect(pm.response.code).to.equal(200)});"
+                ],
+                "_lastExecutionId": "527f467e-dde1-402c-a40d-ef43cc60ef05"
+              }
+            }
+          ],
+          "type": "http",
+          "metaInfo": {
+            "type": "http",
+            "httpApiCase": {
+              "id": 1
+            }
+          },
+          "scope": {
+            "type": "http",
+            "httpApiCase": {
+              "id": 1
+            }
+          },
+          "resolveResponsePassed": {},
+          "responseValidation": {}
+        },
+        "cursor": {
+          "ref": "f2304fb9-afe9-4fb1-92ed-fcb0f06a5572",
+          "length": 3,
+          "cycles": 2,
+          "position": 1,
+          "iteration": 0,
+          "requestIndex": 1,
+          "httpRequestId": "40fb0941-3f16-45f8-8873-94ece7f6e5ad",
+          "scriptId": "t2",
+          "execution": "d15385e3-8301-4727-839c-f3829de29e34"
+        }
+      },
+      {
+        "error": {
+          "errno": -111,
+          "code": "ECONNREFUSED",
+          "syscall": "connect",
+          "address": "127.0.0.1",
+          "port": 9,
+          "name": "Error",
+          "message": "connect ECONNREFUSED 127.0.0.1:9",
+          "stack": "Error: connect ECONNREFUSED 127.0.0.1:9\n    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16)",
+          "checksum": "7a87af55ae0aa6b0c436107ab6c88552",
+          "id": "da137284-89a3-444d-94a2-d00560ed7753",
+          "timestamp": 1798353755652,
+          "stacktrace": [
+            {
+              "fileName": "node:net",
+              "lineNumber": 1638,
+              "functionName": "TCPConnectWrap.afterConnect [as oncomplete]",
+              "typeName": "TCPConnectWrap",
+              "methodName": "afterConnect [as oncomplete]",
+              "columnNumber": 16,
+              "native": false
+            }
+          ]
+        },
+        "at": "request",
+        "source": {
+          "id": "r3",
+          "name": "Down",
+          "request": {
+            "url": {
+              "protocol": "http",
+              "port": "9",
+              "path": [
+                "x"
+              ],
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [],
+          "type": "http",
+          "metaInfo": {
+            "type": "http",
+            "httpApiCase": {
+              "id": 1
+            }
+          },
+          "scope": {
+            "type": "http",
+            "httpApiCase": {
+              "id": 1
+            }
+          },
+          "resolveResponsePassed": {},
+          "responseValidation": {}
+        },
+        "cursor": {
+          "ref": "3f457310-3e71-41c3-884f-475b71d87e34",
+          "length": 3,
+          "cycles": 2,
+          "position": 2,
+          "iteration": 0,
+          "requestIndex": 2,
+          "httpRequestId": "634f3c99-31ca-4b78-bbaf-ada3ff7562c8"
+        }
+      },
+      {
+        "error": {
+          "name": "AssertionError",
+          "index": 0,
+          "test": "status 200",
+          "message": "expected 404 to equal 200",
+          "expected": 200,
+          "actual": 404,
+          "stack": "AssertionError: expected 404 to equal 200\n   at Object.eval sandbox-script.js:1:2)",
+          "isNotPlainError": true
+        },
+        "at": "assertion:0 in test-script",
+        "source": {
+          "id": "r2",
+          "name": "Missing",
+          "request": {
+            "url": {
+              "path": [
+                "missing"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "t2",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200',function(){pm.expect(pm.response.code).to.equal(200)});"
+                ],
+                "_lastExecutionId": "527f467e-dde1-402c-a40d-ef43cc60ef05"
+              }
+            }
+          ],
+          "type": "http",
+          "metaInfo": {
+            "type": "http",
+            "httpApiCase": {
+              "id": 1
+            }
+          },
+          "scope": {
+            "type": "http",
+            "httpApiCase": {
+              "id": 1
+            }
+          },
+          "resolveResponsePassed": {},
+          "responseValidation": {}
+        },
+        "cursor": {
+          "ref": "c7f6e5fa-9c80-4c3e-a3d1-7d82566d51ec",
+          "length": 3,
+          "cycles": 2,
+          "position": 1,
+          "iteration": 1,
+          "requestIndex": 1,
+          "httpRequestId": "3635cdd1-f58a-45ff-b47e-14f6fad3b867",
+          "scriptId": "t2",
+          "execution": "527f467e-dde1-402c-a40d-ef43cc60ef05"
+        }
+      },
+      {
+        "error": {
+          "errno": -111,
+          "code": "ECONNREFUSED",
+          "syscall": "connect",
+          "address": "127.0.0.1",
+          "port": 9,
+          "name": "Error",
+          "message": "connect ECONNREFUSED 127.0.0.1:9",
+          "stack": "Error: connect ECONNREFUSED 127.0.0.1:9\n    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16)",
+          "checksum": "7a87af55ae0aa6b0c436107ab6c88552",
+          "id": "1ca7e55a-e73d-43e5-933c-d12a8e0c7266",
+          "timestamp": 1798353755698,
+          "stacktrace": [
+            {
+              "fileName": "node:net",
+              "lineNumber": 1638,
+              "functionName": "TCPConnectWrap.afterConnect [as oncomplete]",
+              "typeName": "TCPConnectWrap",
+              "methodName": "afterConnect [as oncomplete]",
+              "columnNumber": 16,
+              "native": false
+            }
+          ]
+        },
+        "at": "request",
+        "source": {
+          "id": "r3",
+          "name": "Down",
+          "request": {
+            "url": {
+              "protocol": "http",
+              "port": "9",
+              "path": [
+                "x"
+              ],
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [],
+          "type": "http",
+          "metaInfo": {
+            "type": "http",
+            "httpApiCase": {
+              "id": 1
+            }
+          },
+          "scope": {
+            "type": "http",
+            "httpApiCase": {
+              "id": 1
+            }
+          },
+          "resolveResponsePassed": {},
+          "responseValidation": {}
+        },
+        "cursor": {
+          "ref": "2c6527b5-6353-4a20-b6da-23b5a4997a6a",
+          "length": 3,
+          "cycles": 2,
+          "position": 2,
+          "iteration": 1,
+          "requestIndex": 2,
+          "httpRequestId": "4aa3ffa3-4720-41cf-9f14-f326a7189e23"
+        }
+      }
+    ],
+    "stepTree": [
+      {
+        "ref": "b915df5c-5972-4767-8a99-9cd5c13fb0cb",
+        "type": "http"
+      },
+      {
+        "ref": "f2304fb9-afe9-4fb1-92ed-fcb0f06a5572",
+        "type": "http"
+      },
+      {
+        "ref": "3f457310-3e71-41c3-884f-475b71d87e34",
+        "type": "http"
+      },
+      {
+        "ref": "67c66645-89da-445a-a27e-6b7e46d54bab",
+        "type": "http"
+      },
+      {
+        "ref": "c7f6e5fa-9c80-4c3e-a3d1-7d82566d51ec",
+        "type": "http"
+      },
+      {
+        "ref": "2c6527b5-6353-4a20-b6da-23b5a4997a6a",
+        "type": "http"
+      }
+    ],
+    "error": null
+  },
+  "options": {
+    "reporters": [
+      "cli",
+      "json",
+      "junit"
+    ],
+    "outDir": "out",
+    "outFile": "rep",
+    "delayRequest": 0,
+    "timeoutRequest": 0,
+    "timeoutScript": 0,
+    "globalVar": [],
+    "envVar": [
+      {
+        "key": "baseUrl",
+        "value": "http://127.0.0.1:8099"
+      }
+    ],
+    "color": "off",
+    "allowSecuritySensitiveActions": true,
+    "bigint": false,
+    "lang": "en",
+    "disableRejectUnauthorized": false,
+    "bigintLegacy": false,
+    "maxRetries": 3,
+    "iterationCount": 2,
+    "enableBigInt": false,
+    "apiBaseUrl": "https://api.apidog.com",
+    "reporterOptions": {},
+    "reporter": {
+      "cli": {},
+      "json": {},
+      "junit": {}
+    },
+    "originalOutFile": "rep",
+    "accessToken": null,
+    "apidogVersion": "2.2.12",
+    "environment": {},
+    "globals": {},
+    "teamGlobals": {}
+  },
+  "collection": {
+    "apidogCli": "1.1",
+    "item": [
+      {
+        "id": "s1",
+        "name": "Shop smoke",
+        "item": [
+          {
+            "id": "r1",
+            "name": "Health",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{baseUrl}}/ok",
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "path": [
+                  "ok"
+                ]
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "t1",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('status 200',function(){pm.expect(pm.response.code).to.equal(200)});",
+                    "pm.test('body has up',function(){pm.expect(pm.response.text()).to.include('up')});"
+                  ]
+                }
+              }
+            ],
+            "metaInfo": {
+              "type": "http",
+              "httpApiCase": {
+                "id": 1
+              }
+            },
+            "type": "http"
+          },
+          {
+            "id": "r2",
+            "name": "Missing",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{baseUrl}}/missing",
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "path": [
+                  "missing"
+                ]
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "t2",
+                  "type": "text/javascript",
+                  "exec": [
+                    "pm.test('status 200',function(){pm.expect(pm.response.code).to.equal(200)});"
+                  ]
+                }
+              }
+            ],
+            "metaInfo": {
+              "type": "http",
+              "httpApiCase": {
+                "id": 1
+              }
+            },
+            "type": "http"
+          },
+          {
+            "id": "r3",
+            "name": "Down",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "http://127.0.0.1:9/x",
+                "protocol": "http",
+                "port": "9",
+                "host": [
+                  "127",
+                  "0",
+                  "0",
+                  "1"
+                ],
+                "path": [
+                  "x"
+                ]
+              }
+            },
+            "response": [],
+            "metaInfo": {
+              "type": "http",
+              "httpApiCase": {
+                "id": 1
+              }
+            },
+            "type": "http"
+          }
+        ]
+      }
+    ],
+    "info": {
+      "name": "Shop smoke"
+    },
+    "id": "col1",
+    "name": "Shop smoke",
+    "environment": {
+      "id": 1,
+      "name": "Test",
+      "baseUrl": "",
+      "baseUrls": {
+        "default": ""
+      },
+      "variable": {
+        "values": []
+      },
+      "values": []
+    },
+    "globals": {
+      "variable": {
+        "values": []
+      },
+      "values": [],
+      "baseUrl": "",
+      "baseUrls": {}
+    },
+    "reportExtra": {},
+    "runnerId": "27dc8397-f1ad-45a9-835c-5488407ca9c9"
+  }
+}

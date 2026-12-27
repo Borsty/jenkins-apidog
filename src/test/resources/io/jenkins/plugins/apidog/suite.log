@@ -1,0 +1,110 @@
+apidog
+
+Shop smoke
+
+Iteration 1/2
+
+❏ Shop smoke
+↳ Health
+  GET http://shop.test/index.html [200 OK, 232B, 26.00ms]
+  ✓  status is 200
+  ✓  shows a version
+
+Iteration 2/2
+
+↳ Health
+  GET http://shop.test/index.html [200 OK, 232B, 4.00ms]
+  ✓  status is 200
+  ✓  shows a version
+
+┌─────────────────────────┬─────────────────────────┬──────────────────────┐
+│                         │                Executed │               Failed │
+├─────────────────────────┼─────────────────────────┼──────────────────────┤
+│              Iterations │                       2 │                    0 │
+├─────────────────────────┼─────────────────────────┼──────────────────────┤
+│           Http Requests │                       2 │                    0 │
+├─────────────────────────┼─────────────────────────┼──────────────────────┤
+│              Assertions │                       4 │                    0 │
+├─────────────────────────┴─────────────────────────┴──────────────────────┤
+│ Duration: 307.00ms                                                       │
+├──────────────────────────────────────────────────────────────────────────┤
+│ Total Response Size: 46B (approx)                                        │
+├──────────────────────────────────────────────────────────────────────────┤
+│ Average Request Time: 15.00ms [min: 4.00ms, max: 26.00ms, s.d.: 11.00ms] │
+└──────────────────────────────────────────────────────────────────────────┘
+apidog
+
+Shop broken
+
+Iteration 1/2
+
+❏ Shop broken
+↳ Health
+  GET http://shop.test/index.html [200 OK, 232B, 3.00ms]
+  ✓  status is 200
+
+↳ Unknown order
+  GET http://shop.test/orders/999 [404 Not Found, 231B, 3.00ms]
+  1. status is 200
+
+↳ Payment service down
+  GET http://127.0.0.1:9/pay [errored]
+     connect ECONNREFUSED 127.0.0.1:9
+
+Iteration 2/2
+
+↳ Health
+  GET http://shop.test/index.html [200 OK, 232B, 4.00ms]
+  ✓  status is 200
+
+↳ Unknown order
+  GET http://shop.test/orders/999 [404 Not Found, 231B, 3.00ms]
+  3. status is 200
+
+↳ Payment service down
+  GET http://127.0.0.1:9/pay [errored]
+     connect ECONNREFUSED 127.0.0.1:9
+
+┌─────────────────────────┬────────────────────────┬──────────────────────┐
+│                         │               Executed │               Failed │
+├─────────────────────────┼────────────────────────┼──────────────────────┤
+│              Iterations │                      2 │                    2 │
+├─────────────────────────┼────────────────────────┼──────────────────────┤
+│           Http Requests │                      6 │                    4 │
+├─────────────────────────┼────────────────────────┼──────────────────────┤
+│              Assertions │                      4 │                    2 │
+├─────────────────────────┴────────────────────────┴──────────────────────┤
+│ Duration: 101.00ms                                                      │
+├─────────────────────────────────────────────────────────────────────────┤
+│ Total Response Size: 294B (approx)                                      │
+├─────────────────────────────────────────────────────────────────────────┤
+│ Average Request Time: 3.20ms [min: 3.00ms, max: 4.00ms, s.d.: 400.00µs] │
+└─────────────────────────────────────────────────────────────────────────┘
+
+  #  Failure         Detail                                                
+                                                                           
+ 1.  AssertionError  status is 200                                         
+     iteration: 1    expected response to have status code 200 but got 404 
+                     at assertion:0 in test-script                         
+                     inside "Shop broken / Unknown order"                  
+                                                                           
+ 2.  Error                                                                 
+     iteration: 1    connect ECONNREFUSED 127.0.0.1:9                      
+                     at request                                            
+                     inside "Shop broken / Payment service down"           
+                                                                           
+ 3.  AssertionError  status is 200                                         
+     iteration: 2    expected response to have status code 200 but got 404 
+                     at assertion:0 in test-script                         
+                     inside "Shop broken / Unknown order"                  
+                                                                           
+ 4.  Error                                                                 
+     iteration: 2    connect ECONNREFUSED 127.0.0.1:9                      
+                     at request                                            
+                     inside "Shop broken / Payment service down"           
+Export of HTML folder report started
+Export of HTML folder report successful
+Export of JSON report started
+Export of JSON report successful
+Export of JUnit report started
+Export of JUnit report successful

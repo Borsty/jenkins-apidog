@@ -1,0 +1,4 @@
+<?jelly escape-by-default='true'?>
+<div>
+    Runs Apidog API tests from Pipeline and publishes the results as Jenkins test results.
+</div>

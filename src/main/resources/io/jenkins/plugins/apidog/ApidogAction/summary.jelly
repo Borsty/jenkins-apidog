@@ -1,0 +1,7 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form" xmlns:l="/lib/layout" xmlns:st="jelly:stapler" xmlns:t="/lib/hudson">
+  <t:summary icon="symbol-flask" href="apidog">
+    Apidog
+    <st:include page="table.jelly"/>
+  </t:summary>
+</j:jelly>
