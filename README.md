@@ -68,7 +68,28 @@ To test the host of the current build, use `{{baseUrl}}` as the base URL in Apid
 | `executable` | An installed CLI, such as `apidog`, instead of `npx apidog-cli` |
 | `extraArgs` | More options of `apidog run`, such as `['--on-error', 'continue']` |
 
-The step returns a map with `passed`, `totalCount`, `passCount`, `failCount`, `requests`, `testUrl` and `reportUrl`.
+### Return value
+
+```groovy
+def tests = apidogRun suite: '981', project: '373200', environment: '521846', onFailure: 'unstable'
+if (!tests.passed) {
+  echo "${tests.failCount} of ${tests.totalCount} checks failed: ${tests.testUrl}"
+}
+```
+
+`apidogRun` returns a map:
+
+| Key | Type | | Example |
+|---|---|---|---|
+| `passed` | Boolean | Whether all checks passed | `true` |
+| `totalCount` | Number | Checks: assertions, and for requests without any, whether they were answered | `24` |
+| `passCount` | Number | Checks that passed | `24` |
+| `failCount` | Number | Checks that failed | `0` |
+| `requests` | Number | Requests, as counted by the CLI | `8` |
+| `testUrl` | String | Link to the scenario or suite in Apidog, `null` for `folder`, `testCase` and `collection` | `https://…/api-test/suite-981` |
+| `reportUrl` | String | Link to the uploaded report, `null` without `uploadReport` | `https://…/test-report/123` |
+
+With `onFailure: 'failure'`, the default, failed tests fail the step and it returns nothing.
 
 ## Good to know
 
